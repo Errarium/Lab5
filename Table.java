@@ -2,98 +2,158 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
-    // Table //
-   // The table has some constants and instance variables relating to the graphics and the balls. 
-  // When simulating the balls it starts a timer which fires UPDATE_FREQUENCY times per second.
- // Each time the timer is activated one step of the simulation is performed. 
-// The table reacts to events to accomplish repaints and to stop or start the timer.
+  // Table contains: constants for graphics and instance variables relating to the balls. 
+ // Each time the timer is triggered one frame of the simulation is performed and subsequently rendered. 
+// The table automatically pauses the global timer in Lab5 after each sequence of simulations has finished.
 
-public class Table extends JPanel implements MouseListener, MouseMotionListener, ActionListener{
-    private final int TABLE_WIDTH = 300;
-    private final int TABLE_HEIGHT = 500;
-    private final int WALL_THICKNESS = 20;
-    private final Color COLOR = Color.green;
-    private final Color WALL_COLOR = Color.black;
+public class Table extends JPanel implements ActionListener{
+    private final int tableWidth = 300;
+    private final int tableHeight = 500;
 
-    private final double frametime = 1000 / Lab5.fps;
-    private final Timer simulationTimer;
+    private final Color outsideTableColor = Color.black;
+    private final int padding = 50;
+    private final Color edgeColor = Color.lightGray;
+    private final int edgeThickness = 2;
+    private final Color matColor = Color.green.darker();
 
-    private Ball ball1, ball2;
+    private Cueball cueball;
+    private Blackball blackball;
+    static final int ballQuota = 7;
+    private Ball[] playerOneBalls = new Ball[ballQuota];
+    private Ball[] playerTwoBalls = new Ball[ballQuota];
+    private Ball[] balls = new Ball[2 + 2 * ballQuota];
         
     Table() {
-        
         setPreferredSize(new Dimension(
-            TABLE_WIDTH + 2 * WALL_THICKNESS,
-            TABLE_HEIGHT + 2 * WALL_THICKNESS)
+            2 * padding + edgeThickness + tableWidth,
+            2 * padding + edgeThickness + tableHeight)
         );
 
-        createInitialBalls();
+        initBalls();        
+    }
+
+    private void initBalls(){ 
+        Ball.upperBoundary = new Vector(padding, padding);
+        Ball.lowerBoundary = new Vector(padding + tableWidth, padding + tableHeight);
+
+        cueball = new Cueball(
+            new Vector(
+                padding + tableWidth / 2,
+                padding + 3 * tableHeight / 4
+            )
+        );
+        // attach mouse-event-listeners to cueball
+        addMouseListener(cueball);
+        addMouseMotionListener(cueball);
+
+        blackball = new Blackball(
+            new Vector(
+                padding + tableWidth / 2,
+                padding + tableHeight / 4
+            )
+        );
+
+        for (int i = 0; i < ballQuota; i++) {
+            playerOneBalls[i] = new Ball(
+                new Vector(
+                    padding + Ball.radius + (tableWidth - Ball.diameter) * Math.random(), 
+                    padding + Ball.radius + (tableHeight - Ball.diameter) * Math.random()
+                )
+            );
+            if (cueball.detectBallCollision(playerOneBalls[i])) i--;
+            else if (blackball.detectBallCollision(playerOneBalls[i])) i--;
+            else for (int j = 0; j < i - 1; j++) {
+                if (playerOneBalls[j].detectBallCollision(playerOneBalls[i])) {
+                    i--;
+                    break;
+                }
+            }
+        }
+
+        for (int i = 0; i < ballQuota; i++) {
+            playerTwoBalls[i] = new Ball(
+                new Vector(
+                    padding + Ball.radius + (tableWidth - Ball.diameter) * Math.random(), 
+                    padding + Ball.radius + (tableHeight - Ball.diameter) * Math.random()
+                )
+            );
+            if (cueball.detectBallCollision(playerTwoBalls[i])) i--;
+            else if (blackball.detectBallCollision(playerTwoBalls[i])) i--;
+            else for (int j = 0; j < ballQuota; j++) {
+                if (playerOneBalls[j].detectBallCollision(playerTwoBalls[i])) {
+                    i--;
+                    break;
+                }
+            }
+            for (int j = 0; j < i - 1; j++) {
+                if (playerTwoBalls[j].detectBallCollision(playerTwoBalls[i])) {
+                    i--;
+                    break;
+                }
+            }
+        }
         
-        addMouseListener(this);
-        addMouseMotionListener(this);
-
-        // frametime = 1000 / Lab5.fps;
-        simulationTimer = new Timer((int) (frametime), this);
-    }
-
-    private void createInitialBalls(){
-        final Vector firstInitialPosition = new Vector(100, 100);
-        final Vector secondInitialPosition = new Vector(200, 200);
-        ball1 = new Ball(firstInitialPosition);
-        ball2 = new Ball(secondInitialPosition);
-    }
-    
-    public void actionPerformed(ActionEvent e) {          // Timer event
-        ball1.move();
-        ball2.move();
-        repaint();
-        if (!ball1.isMoving() && !ball2.isMoving()) {
-            simulationTimer.stop();
+        for (int i = 0; i < balls.length; i++) {
+            if (i < ballQuota) { balls[i] = playerOneBalls[i];}
+            else if ( i == ballQuota) { balls[i] = blackball;}
+            else if (i > ballQuota && i < 1 + 2 * ballQuota) { balls[i] = playerTwoBalls[i - (ballQuota + 1)];}
+            else if ( i == 1 + 2 * ballQuota) { balls[i] = cueball;}
         }
     }
+    
+    public void actionPerformed(ActionEvent e) {          // Linked with Timer event
+        for (Ball ball : balls) {
+            if (ball.isMoving()) ball.move(balls);
+        }
+        repaint();
 
-    public void mousePressed(MouseEvent event) {
-        Vector mousePosition = new Vector(event);
-        ball1.setAimPosition(mousePosition);
-        ball2.setAimPosition(mousePosition);
-        repaint();                                          //  To show aiming line
-    }
+        checkGameState();
 
-    public void mouseReleased(MouseEvent e) {
-        ball1.shoot();
-        ball2.shoot();
-        if (!simulationTimer.isRunning()) {
-            simulationTimer.start();      
+        if (!detectMovement()) {
+            Lab5.pause();
         }
     }
-
-    public void mouseDragged(MouseEvent event) {
-        Vector mousePosition = new Vector(event);
-        ball1.updateAimPosition(mousePosition);
-        ball2.updateAimPosition(mousePosition);
-        repaint();
+    private boolean detectMovement(){
+        for (Ball b : balls) if (b.isMoving()) return true;
+        return false;
     }
 
-    // Obligatory empty listener methods
-    public void mouseClicked(MouseEvent e) {}
-    public void mouseEntered(MouseEvent e) {}
-    public void mouseExited(MouseEvent e) {}
-    public void mouseMoved(MouseEvent e) {}
-    
-    @Override
+    private void checkGameState(){
+        return;
+    }
+
     public void paintComponent(Graphics graphics) {
+        setBackground(outsideTableColor);
+
         super.paintComponent(graphics);
         Graphics2D g2D = (Graphics2D) graphics;
-        g2D.setRenderingHint(RenderingHints.KEY_ANTIALIASING, // This makes the graphics smoother
-                RenderingHints.VALUE_ANTIALIAS_ON);
 
-        g2D.setColor(WALL_COLOR);
-        g2D.fillRect(0, 0, TABLE_WIDTH + 2 * WALL_THICKNESS, TABLE_HEIGHT + 2 * WALL_THICKNESS);
+        g2D.setRenderingHint(
+            RenderingHints.KEY_ANTIALIASING, 
+            RenderingHints.VALUE_ANTIALIAS_ON
+        ); // smoother graphics
 
-        g2D.setColor(COLOR);
-        g2D.fillRect(WALL_THICKNESS, WALL_THICKNESS, TABLE_WIDTH, TABLE_HEIGHT);
+        // draw edge
+        g2D.setColor(edgeColor);
+        g2D.fillRect(
+            padding - edgeThickness, 
+            padding - edgeThickness, 
+            tableWidth + 2 * edgeThickness, 
+            tableHeight + 2 * edgeThickness
+        );
 
-        ball1.paint(g2D);
-        ball2.paint(g2D);
+        // draw mat
+        g2D.setColor(matColor);
+        g2D.fillRect(
+            padding, 
+            padding, 
+            tableWidth, 
+            tableHeight
+        );
+
+        // draw balls
+        for (Ball ball : balls) {
+            ball.paint(g2D);
+        }
     }
 }
