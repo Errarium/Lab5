@@ -46,6 +46,8 @@ public class Table extends JPanel implements ActionListener{
         addMouseListener(cueball);
         addMouseMotionListener(cueball);
 
+        balls[0] = cueball;
+
         blackball = new Blackball(
             new Vector(
                 padding + tableWidth / 2,
@@ -53,52 +55,85 @@ public class Table extends JPanel implements ActionListener{
             )
         );
 
-        for (int i = 0; i < ballQuota; i++) {
-            playerOneBalls[i] = new Ball(
-                new Vector(
+        balls[1] = blackball;
+
+        for (int i = 0; i < ballQuota; i++) {            
+            Boolean validPosition = false;
+            Vector initialPosition = Vector.ZERO;
+            Ball newBall = new Ball(initialPosition);
+
+            while (!validPosition) {
+                newBall.updatePosition(new Vector(
                     padding + Ball.radius + (tableWidth - Ball.diameter) * Math.random(), 
                     padding + Ball.radius + (tableHeight - Ball.diameter) * Math.random()
-                )
-            );
-            if (cueball.detectBallCollision(playerOneBalls[i])) i--;
-            else if (blackball.detectBallCollision(playerOneBalls[i])) i--;
-            else for (int j = 0; j < i - 1; j++) {
-                if (playerOneBalls[j].detectBallCollision(playerOneBalls[i])) {
-                    i--;
-                    break;
+                ));
+
+                validPosition = true;
+                for (int j = 0; j < 2 + i; j++) {
+                    if (newBall.detectBallCollision(balls[j])) { 
+                        validPosition = false; 
+                        break; 
+                    }
                 }
+                System.out.println("Placing ball " + Ball.ballCount);
             }
+            playerOneBalls[i] = newBall;
+            balls[2 + i] = newBall;
         }
 
-        for (int i = 0; i < ballQuota; i++) {
-            playerTwoBalls[i] = new Ball(
-                new Vector(
+        for (int i = 0; i < ballQuota; i++) {            
+            Boolean validPosition = false;
+            Vector initialPosition = Vector.ZERO;
+            Ball newBall = new Ball(initialPosition);
+
+            while (!validPosition) {
+                newBall.updatePosition(new Vector(
                     padding + Ball.radius + (tableWidth - Ball.diameter) * Math.random(), 
                     padding + Ball.radius + (tableHeight - Ball.diameter) * Math.random()
-                )
-            );
-            if (cueball.detectBallCollision(playerTwoBalls[i])) i--;
-            else if (blackball.detectBallCollision(playerTwoBalls[i])) i--;
-            else for (int j = 0; j < ballQuota; j++) {
-                if (playerOneBalls[j].detectBallCollision(playerTwoBalls[i])) {
-                    i--;
-                    break;
+                ));
+
+                validPosition = true;
+                for (int j = 0; j < 2 + ballQuota + i; j++) {
+                    if (newBall.detectBallCollision(balls[j])) { 
+                        validPosition = false; 
+                        break; 
+                    }
                 }
+                System.out.println("Placing ball " + Ball.ballCount);
             }
-            for (int j = 0; j < i - 1; j++) {
-                if (playerTwoBalls[j].detectBallCollision(playerTwoBalls[i])) {
-                    i--;
-                    break;
-                }
-            }
+            playerTwoBalls[i] = newBall;
+            balls[2 + ballQuota + i] = newBall;
         }
+
+        // for (int i = 0; i < ballQuota; i++) {
+        //     playerTwoBalls[i] = new Ball(
+        //         new Vector(
+        //             padding + Ball.radius + (tableWidth - Ball.diameter) * Math.random(), 
+        //             padding + Ball.radius + (tableHeight - Ball.diameter) * Math.random()
+        //         )
+        //     );
+        //     if (cueball.detectBallCollision(playerTwoBalls[i])) i--;
+        //     else if (blackball.detectBallCollision(playerTwoBalls[i])) i--;
+        //     else for (int j = 0; j < ballQuota; j++) {
+        //         if (playerOneBalls[j].detectBallCollision(playerTwoBalls[i])) {
+        //             i--;
+        //             break;
+        //         }
+        //     }
+        //     for (int j = 0; j < i - 1; j++) {
+        //         if (playerTwoBalls[j].detectBallCollision(playerTwoBalls[i])) {
+        //             i--;
+        //             break;
+        //         }
+        //     }
+        // }
         
-        for (int i = 0; i < balls.length; i++) {
-            if (i < ballQuota) { balls[i] = playerOneBalls[i];}
-            else if ( i == ballQuota) { balls[i] = blackball;}
-            else if (i > ballQuota && i < 1 + 2 * ballQuota) { balls[i] = playerTwoBalls[i - (ballQuota + 1)];}
-            else if ( i == 1 + 2 * ballQuota) { balls[i] = cueball;}
-        }
+        // for (int i = 0; i < balls.length; i++) {
+        //     if (i < ballQuota) { balls[i] = playerOneBalls[i];}
+        //     else if ( i == ballQuota) { balls[i] = blackball;}
+        //     else if (i > ballQuota && i < 1 + 2 * ballQuota) { balls[i] = playerTwoBalls[i - (ballQuota + 1)];}
+        //     else if ( i == 1 + 2 * ballQuota) { balls[i] = cueball;}
+        // }
     }
     
     public void actionPerformed(ActionEvent e) {          // Linked with Timer event

@@ -18,13 +18,13 @@ public class Vector {
         y = event.getY();
     }
     
-    void increase(Vector c) {           
-        x += c.x;
-        y += c.y;
+    void increase(Vector v) {           
+        x += v.x;
+        y += v.y;
     }
-    void decrease(Vector c) {
-        x -= c.x;
-        y -= c.y;
+    void decrease(Vector v) {
+        x -= v.x;
+        y -= v.y;
     }
     
     double magnitude() {                        
@@ -33,7 +33,10 @@ public class Vector {
     Vector normalize() {
         return new Vector(x / magnitude(), y / magnitude());
     }
-
+    
+    static Vector sum(Vector a, Vector b){
+        return new Vector(a.x + b.x, a.y + b.y);
+    }
     static Vector subtract(Vector a, Vector b) {        
         return new Vector(a.x - b.x, a.y - b.y);
     }

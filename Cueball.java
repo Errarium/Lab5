@@ -17,7 +17,7 @@ public class Cueball extends Ball implements MouseListener, MouseMotionListener 
         return aimPosition != null;
     }
     void setAimPosition(Vector grabPosition) {
-        if (Vector.distance(position, grabPosition) <= radius) {
+        if (!isMoving() && Vector.distance(position, grabPosition) <= radius) {
             aimPosition = grabPosition;
         }
     }
@@ -40,7 +40,7 @@ public class Cueball extends Ball implements MouseListener, MouseMotionListener 
     public void mousePressed(MouseEvent event) {
         Vector mousePosition = new Vector(event);
         this.setAimPosition(mousePosition);
-        Lab5.resume();      //  To show aiming line
+        // Lab5.resume();      //  To show aiming line
     }
     public void mouseDragged(MouseEvent event) {
         Vector mousePosition = new Vector(event);
