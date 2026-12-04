@@ -6,7 +6,7 @@ import java.awt.event.*;
  // Each time the timer is triggered one frame of the simulation is performed and subsequently rendered. 
 // The table automatically pauses the global timer in Lab5 after each sequence of simulations has finished.
 
-public class Table extends JPanel implements ActionListener{
+public class Table extends JPanel implements ActionListener {
     private final int tableWidth = 300;
     private final int tableHeight = 500;
 
@@ -22,20 +22,20 @@ public class Table extends JPanel implements ActionListener{
     private Ball[] playerOneBalls = new Ball[ballQuota];
     private Ball[] playerTwoBalls = new Ball[ballQuota];
     private Ball[] balls = new Ball[2 + 2 * ballQuota];
-        
+            
     Table() {
         setPreferredSize(new Dimension(
             2 * padding + edgeThickness + tableWidth,
             2 * padding + edgeThickness + tableHeight)
         );
 
-        initBalls();        
-    }
-
-    private void initBalls(){ 
         Ball.upperBoundary = new Vector(padding, padding);
         Ball.lowerBoundary = new Vector(padding + tableWidth, padding + tableHeight);
 
+        initBalls();        
+    }
+
+    private void initBalls() { 
         cueball = new Cueball(
             new Vector(
                 padding + tableWidth / 2,
@@ -47,6 +47,7 @@ public class Table extends JPanel implements ActionListener{
         addMouseMotionListener(cueball);
 
         balls[0] = cueball;
+        System.out.println("Placing queball: index 1");
 
         blackball = new Blackball(
             new Vector(
@@ -56,16 +57,17 @@ public class Table extends JPanel implements ActionListener{
         );
 
         balls[1] = blackball;
+        System.out.println("Placing blackball: index 2");
 
         for (int i = 0; i < ballQuota; i++) {            
             Boolean validPosition = false;
-            Vector initialPosition = Vector.ZERO;
+            Vector initialPosition = new Vector(0.0,0.0);
             Ball newBall = new Ball(initialPosition);
 
             while (!validPosition) {
                 newBall.updatePosition(new Vector(
-                    padding + Ball.radius + (tableWidth - Ball.diameter) * Math.random(), 
-                    padding + Ball.radius + (tableHeight - Ball.diameter) * Math.random()
+                    padding + newBall.getRadius() + (tableWidth - 2 * newBall.getRadius()) * Math.random(), 
+                    padding + newBall.getRadius() + (tableHeight - 2 * newBall.getRadius()) * Math.random()
                 ));
 
                 validPosition = true;
@@ -75,21 +77,21 @@ public class Table extends JPanel implements ActionListener{
                         break; 
                     }
                 }
-                System.out.println("Placing ball " + Ball.ballCount);
             }
             playerOneBalls[i] = newBall;
             balls[2 + i] = newBall;
+            System.out.println("Placing ball " + Ball.ballCount);
         }
 
         for (int i = 0; i < ballQuota; i++) {            
             Boolean validPosition = false;
-            Vector initialPosition = Vector.ZERO;
+            Vector initialPosition = new Vector(0.0,0.0);
             Ball newBall = new Ball(initialPosition);
 
             while (!validPosition) {
                 newBall.updatePosition(new Vector(
-                    padding + Ball.radius + (tableWidth - Ball.diameter) * Math.random(), 
-                    padding + Ball.radius + (tableHeight - Ball.diameter) * Math.random()
+                    padding + newBall.getRadius() + (tableWidth - 2 * newBall.getRadius()) * Math.random(), 
+                    padding + newBall.getRadius() + (tableHeight - 2 * newBall.getRadius()) * Math.random()
                 ));
 
                 validPosition = true;
@@ -99,61 +101,29 @@ public class Table extends JPanel implements ActionListener{
                         break; 
                     }
                 }
-                System.out.println("Placing ball " + Ball.ballCount);
             }
             playerTwoBalls[i] = newBall;
             balls[2 + ballQuota + i] = newBall;
+            System.out.println("Placing ball " + Ball.ballCount);
         }
-
-        // for (int i = 0; i < ballQuota; i++) {
-        //     playerTwoBalls[i] = new Ball(
-        //         new Vector(
-        //             padding + Ball.radius + (tableWidth - Ball.diameter) * Math.random(), 
-        //             padding + Ball.radius + (tableHeight - Ball.diameter) * Math.random()
-        //         )
-        //     );
-        //     if (cueball.detectBallCollision(playerTwoBalls[i])) i--;
-        //     else if (blackball.detectBallCollision(playerTwoBalls[i])) i--;
-        //     else for (int j = 0; j < ballQuota; j++) {
-        //         if (playerOneBalls[j].detectBallCollision(playerTwoBalls[i])) {
-        //             i--;
-        //             break;
-        //         }
-        //     }
-        //     for (int j = 0; j < i - 1; j++) {
-        //         if (playerTwoBalls[j].detectBallCollision(playerTwoBalls[i])) {
-        //             i--;
-        //             break;
-        //         }
-        //     }
-        // }
-        
-        // for (int i = 0; i < balls.length; i++) {
-        //     if (i < ballQuota) { balls[i] = playerOneBalls[i];}
-        //     else if ( i == ballQuota) { balls[i] = blackball;}
-        //     else if (i > ballQuota && i < 1 + 2 * ballQuota) { balls[i] = playerTwoBalls[i - (ballQuota + 1)];}
-        //     else if ( i == 1 + 2 * ballQuota) { balls[i] = cueball;}
-        // }
     }
     
     public void actionPerformed(ActionEvent e) {          // Linked with Timer event
-        for (Ball ball : balls) {
-            if (ball.isMoving()) ball.move(balls);
-        }
+        for (Ball ball : balls) { ball.move(balls); }
         repaint();
 
         checkGameState();
 
         if (!detectMovement()) {
-            Lab5.pause();
-        }
+            Lab5.pause(Lab5.ballTimer);
+        } 
     }
-    private boolean detectMovement(){
+    private boolean detectMovement() {
         for (Ball b : balls) if (b.isMoving()) return true;
         return false;
     }
 
-    private void checkGameState(){
+    private void checkGameState() {
         return;
     }
 

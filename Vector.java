@@ -34,7 +34,7 @@ public class Vector {
         return new Vector(x / magnitude(), y / magnitude());
     }
     
-    static Vector sum(Vector a, Vector b){
+    static Vector sum(Vector a, Vector b) {
         return new Vector(a.x + b.x, a.y + b.y);
     }
     static Vector subtract(Vector a, Vector b) {        
