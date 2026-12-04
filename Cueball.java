@@ -7,6 +7,7 @@ public class Cueball extends Ball implements MouseListener, MouseMotionListener 
 
     Cueball(Vector initialPosition) {
         super(initialPosition);
+        super.ballIndex = 0;
     }
     void setColor() {
         super.primaryColor = Color.white;

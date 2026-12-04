@@ -1,10 +1,14 @@
 import java.awt.*;
+import java.util.ArrayList;
 
 public class Ball {
     protected Vector position;
     protected Vector velocity;
 
+    private boolean fallen = false;
+
     static int ballCount = 0;
+    protected int ballIndex;
 
     public static Vector upperBoundary;
     public static Vector lowerBoundary;
@@ -32,14 +36,36 @@ public class Ball {
         primaryColor = colors[(ballCount - 3) % Table.ballQuota];
         auxiliaryColor = (ballCount - 3 < Table.ballQuota) ? primaryColor : Color.white;
     }
+
     public double getRadius() {
         return radius;
     }
+    public int getIndex() {
+        return ballIndex;
+    }
+    public boolean hasFallen() {
+        return fallen;
+    }
+
     void updatePosition(Vector newPos) {
         position = newPos;
     }
-    
+    void setIndex(int i) {
+        ballIndex = i;
+    }
+
+    boolean detectHole(Vector hole) {
+        if (Vector.distance(this.position, hole) < Table.getHoleSize()) {
+            System.out.println("Balancing");
+            return true;
+            }
+        return false;
+    }
     boolean detectEdgeCollision() {
+        for (Vector hole : Table.getHoles()) {
+            if (detectHole(hole)) return false;
+        }
+
         return this.position.x - radius <= Ball.upperBoundary.x 
             || this.position.y - radius <= Ball.upperBoundary.y 
             || this.position.x + radius >= Ball.lowerBoundary.x 
@@ -49,23 +75,29 @@ public class Ball {
     boolean detectBallCollision(Ball ball) {
         return this != ball && Vector.distance(position, ball.position) <= diameter;
     }
+
     boolean isMoving() {    // if velocity is too low ball is considered to be motionless
         return velocity.magnitude() > frictionFormula;
     }
-    void move(Ball[] balls) {
+    void move(ArrayList<Ball> balls) {
         if (!isMoving()) { return;}
+
+        for (Vector hole : Table.getHoles()) {
+            if (detectHole(hole)) initFall(hole);
+        }
+
         if (detectEdgeCollision()) { edgeCollision();}
+
         for (Ball ball : balls){
             if (detectBallCollision(ball)) {
                 ballCollision(ball);
             }
         }           
 
-        // if (velocity.magnitude() >= 1) velocity = Vector.multiply(1/velocity.magnitude(), velocity);
-
         position.increase(velocity);      
         velocity.decrease(Vector.multiply(frictionFormula, velocity.normalize()));
     }
+
     void edgeCollision() {
         // System.out.println("Edge Collision!");
         if (this.position.x - radius <= Ball.upperBoundary.x && Math.signum(velocity.x) < 0) {    // left rim
@@ -98,8 +130,17 @@ public class Ball {
         ball.velocity.increase(Vector.multiply(j, n));
         this.velocity.decrease(Vector.multiply(j, n));
     
-        // System.out.println("this ball " + this.velocity.x + ", " + this.velocity.y +
-        //                     " ball velocity " + ball.velocity.x + ", " + ball.velocity.y);
+    }
+    void initFall(Vector hole) {
+        System.out.println("Falling!");
+        if (Vector.distance(this.position, hole) < (Table.getHoleSize() - this.radius)) this.fallen = true;;
+
+        // make the ball move towards the center of the hole i.o.w. fall down
+        Vector n = Vector.multiply( 
+            1.0 / Vector.distance(this.position, hole),
+            Vector.subtract(this.position, hole)
+        );
+        this.velocity.decrease(Vector.multiply(Vector.subtract(n, this.velocity).magnitude(), n));
     }
     
     void paint(Graphics2D g2D) {

@@ -4,12 +4,14 @@ import javax.swing.*;
 public class Lab5 {
     final static double fps = 60.0;    // Global constant: target fps
     final static double frametime = 1000.0 / fps;
-    static Timer ballTimer = null;
-    static Timer diseaseTimer = null;
+
+    public static Timer ballTimer = null;
+
+    public static Timer diseaseTimer = null;
     public static void main(String[] args) {
         initBilijard();
 
-        initEpidemic();
+        // initEpidemic();
     }
     public static void pause(Timer simulationTimer) {
         if (simulationTimer.isRunning()) {
@@ -28,7 +30,7 @@ public class Lab5 {
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         Table table = new Table();     
-        ballTimer = new Timer((int) (frametime), table);      
+        ballTimer = new Timer((int) (frametime), table);    
 
         frame.add(table);  
         frame.pack();

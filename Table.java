@@ -1,27 +1,44 @@
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.util.ArrayList;
 
   // Table contains: constants for graphics and instance variables relating to the balls. 
  // Each time the timer is triggered one frame of the simulation is performed and subsequently rendered. 
 // The table automatically pauses the global timer in Lab5 after each sequence of simulations has finished.
 
 public class Table extends JPanel implements ActionListener {
-    private final int tableWidth = 300;
-    private final int tableHeight = 500;
+    private static final int tableWidth = 300;
+    private static final int tableHeight = 500;
 
     private final Color outsideTableColor = Color.black;
-    private final int padding = 50;
+    private static final int padding = 50;
     private final Color edgeColor = Color.lightGray;
     private final int edgeThickness = 2;
+    private final int tableThickness = 5;
+    private static final Vector[] holePositions = {
+        new Vector(padding, padding),                                   // top left
+        new Vector(padding, padding + (tableHeight / 2)),               // mid left
+        new Vector(padding, padding + tableHeight),                     // bot left
+        new Vector(padding + tableWidth, padding),                      // top right
+        new Vector(padding + tableWidth,padding + (tableHeight / 2)),   // mid right
+        new Vector(padding + tableWidth, padding + tableHeight),        // bot right
+    };
+    private static final int holeRadius = 20;
+    private final Color holeColor = Color.black;
     private final Color matColor = Color.green.darker();
 
     private Cueball cueball;
     private Blackball blackball;
     static final int ballQuota = 7;
-    private Ball[] playerOneBalls = new Ball[ballQuota];
-    private Ball[] playerTwoBalls = new Ball[ballQuota];
-    private Ball[] balls = new Ball[2 + 2 * ballQuota];
+
+    // private Ball[] firstSet = new Ball[ballQuota];
+    // private Ball[] secondSet = new Ball[ballQuota];
+
+    // private Ball[] balls = new Ball[2 + 2 * ballQuota];
+    private ArrayList<Ball> balls = new ArrayList<Ball>();
+    
+    public static GameManager gm;
             
     Table() {
         setPreferredSize(new Dimension(
@@ -29,10 +46,26 @@ public class Table extends JPanel implements ActionListener {
             2 * padding + edgeThickness + tableHeight)
         );
 
-        Ball.upperBoundary = new Vector(padding, padding);
-        Ball.lowerBoundary = new Vector(padding + tableWidth, padding + tableHeight);
+        Ball.upperBoundary = new Vector(
+            padding - tableThickness * edgeThickness + edgeThickness, 
+            padding- tableThickness * edgeThickness + edgeThickness
+        );
+        Ball.lowerBoundary = new Vector(
+            padding + tableWidth + tableThickness * edgeThickness - edgeThickness, 
+            padding + tableHeight + tableThickness * edgeThickness - edgeThickness
+        );
+        // Ball.table = this;
 
-        initBalls();        
+        initBalls();
+
+        gm = new GameManager();  
+    }
+
+    public static Vector[] getHoles() {
+        return holePositions;
+    }
+    public static int getHoleSize() {
+        return holeRadius;
     }
 
     private void initBalls() { 
@@ -46,8 +79,10 @@ public class Table extends JPanel implements ActionListener {
         addMouseListener(cueball);
         addMouseMotionListener(cueball);
 
-        balls[0] = cueball;
-        System.out.println("Placing queball: index 1");
+        // balls[0] = cueball;
+        // System.out.println("Placing queball: index 1");
+        balls.add(cueball);
+        System.out.println("Placing queball with index: " + cueball.getIndex());
 
         blackball = new Blackball(
             new Vector(
@@ -56,14 +91,61 @@ public class Table extends JPanel implements ActionListener {
             )
         );
 
-        balls[1] = blackball;
-        System.out.println("Placing blackball: index 2");
+        // balls[1] = blackball;
+        // System.out.println("Placing blackball: index 2");
+        balls.add(blackball);
+        System.out.println("Placing blackball with index: " + blackball.getIndex());
 
-        for (int i = 0; i < ballQuota; i++) {            
+        // for (int i = 0; i < ballQuota; i++) {            
+        //     Boolean validPosition = false;
+        //     Vector initialPosition = new Vector(0.0,0.0);
+        //     Ball newBall = new Ball(initialPosition);
+
+        //     while (!validPosition) {
+        //         newBall.updatePosition(new Vector(
+        //             padding + newBall.getRadius() + (tableWidth - 2 * newBall.getRadius()) * Math.random(), 
+        //             padding + newBall.getRadius() + (tableHeight - 2 * newBall.getRadius()) * Math.random()
+        //         ));
+
+        //         validPosition = true;
+        //         for (int j = 0; j < 2 + i; j++) {
+        //             if (newBall.detectBallCollision(balls[j])) { 
+        //                 validPosition = false; 
+        //                 break; 
+        //             }
+        //         }
+        //     }
+        //     firstSet[i] = newBall;
+        //     balls[2 + i] = newBall;
+        //     System.out.println("Placing ball " + Ball.ballCount);
+        // }
+        // for (int i = 0; i < ballQuota; i++) {            
+        //     Boolean validPosition = false;
+        //     Vector initialPosition = new Vector(0.0,0.0);
+        //     Ball newBall = new Ball(initialPosition);
+
+        //     while (!validPosition) {
+        //         newBall.updatePosition(new Vector(
+        //             padding + newBall.getRadius() + (tableWidth - 2 * newBall.getRadius()) * Math.random(), 
+        //             padding + newBall.getRadius() + (tableHeight - 2 * newBall.getRadius()) * Math.random()
+        //         ));
+
+        //         validPosition = true;
+        //         for (int j = 0; j < 2 + ballQuota + i; j++) {
+        //             if (newBall.detectBallCollision(balls[j])) { 
+        //                 validPosition = false; 
+        //                 break; 
+        //             }
+        //         }
+        //     }
+        //     secondSet[i] = newBall;
+        //     balls[2 + ballQuota + i] = newBall;
+        //     System.out.println("Placing ball " + Ball.ballCount);
+        // }
+        for (int i = 2; i < 2 + ballQuota * 2; i++) {
             Boolean validPosition = false;
             Vector initialPosition = new Vector(0.0,0.0);
             Ball newBall = new Ball(initialPosition);
-
             while (!validPosition) {
                 newBall.updatePosition(new Vector(
                     padding + newBall.getRadius() + (tableWidth - 2 * newBall.getRadius()) * Math.random(), 
@@ -71,60 +153,56 @@ public class Table extends JPanel implements ActionListener {
                 ));
 
                 validPosition = true;
-                for (int j = 0; j < 2 + i; j++) {
-                    if (newBall.detectBallCollision(balls[j])) { 
+                for (Ball ball : balls) {
+                    if (newBall.detectBallCollision(ball)) { 
                         validPosition = false; 
                         break; 
                     }
-                }
-            }
-            playerOneBalls[i] = newBall;
-            balls[2 + i] = newBall;
-            System.out.println("Placing ball " + Ball.ballCount);
-        }
-
-        for (int i = 0; i < ballQuota; i++) {            
-            Boolean validPosition = false;
-            Vector initialPosition = new Vector(0.0,0.0);
-            Ball newBall = new Ball(initialPosition);
-
-            while (!validPosition) {
-                newBall.updatePosition(new Vector(
-                    padding + newBall.getRadius() + (tableWidth - 2 * newBall.getRadius()) * Math.random(), 
-                    padding + newBall.getRadius() + (tableHeight - 2 * newBall.getRadius()) * Math.random()
-                ));
-
-                validPosition = true;
-                for (int j = 0; j < 2 + ballQuota + i; j++) {
-                    if (newBall.detectBallCollision(balls[j])) { 
-                        validPosition = false; 
-                        break; 
+                    for (Vector hole : holePositions) {     // fix this later
+                        if (Vector.distance(ball.position, hole) < (holeRadius + ball.getRadius())) { 
+                            validPosition = false; 
+                            break; 
+                        }
                     }
                 }
             }
-            playerTwoBalls[i] = newBall;
-            balls[2 + ballQuota + i] = newBall;
-            System.out.println("Placing ball " + Ball.ballCount);
+            newBall.setIndex(i);
+            balls.add(newBall);
+            System.out.println("Placing ball with index: " + newBall.getIndex());
         }
     }
     
     public void actionPerformed(ActionEvent e) {          // Linked with Timer event
-        for (Ball ball : balls) { ball.move(balls); }
+        for (Ball ball : balls) { 
+            if (ball.hasFallen()) {
+                if (ball == blackball) { gm.endGame();} 
+                if (balls.size() == 2 + 2 * ballQuota) {
+                    gm.assignPlayerSets(ball.getIndex());
+                }      
+                
+                gm.scorePlayer(ball.getIndex());
+                balls.remove(ball.getIndex());
+                System.out.println("Ball " + ball.getIndex() + " Fall!");
+            }
+
+            if (balls.contains(ball)) ball.move(balls); 
+        }
         repaint();
 
-        checkGameState();
+        gm.checkGameState();
 
         if (!detectMovement()) {
             Lab5.pause(Lab5.ballTimer);
+            if (balls.contains(cueball)) placeQueball();
         } 
     }
     private boolean detectMovement() {
-        for (Ball b : balls) if (b.isMoving()) return true;
+        for (Ball ball : balls) if (ball.isMoving()) return true;
         return false;
     }
 
-    private void checkGameState() {
-        return;
+    void placeQueball() {
+        return ;
     }
 
     public void paintComponent(Graphics graphics) {
@@ -141,20 +219,39 @@ public class Table extends JPanel implements ActionListener {
         // draw edge
         g2D.setColor(edgeColor);
         g2D.fillRect(
-            padding - edgeThickness, 
-            padding - edgeThickness, 
-            tableWidth + 2 * edgeThickness, 
-            tableHeight + 2 * edgeThickness
+            padding - edgeThickness * tableThickness, 
+            padding - edgeThickness * tableThickness, 
+            tableWidth + 2 * edgeThickness * tableThickness, 
+            tableHeight + 2 * edgeThickness * tableThickness
         );
+        for (Vector holePos : holePositions) {
+            g2D.fillOval(
+                (int) holePos.x - (holeRadius + edgeThickness), 
+                (int) holePos.y - (holeRadius + edgeThickness), 
+                (int) 2 * (holeRadius + edgeThickness), 
+                (int) 2 * (holeRadius + edgeThickness)
+            );
+        }
 
         // draw mat
         g2D.setColor(matColor);
         g2D.fillRect(
-            padding, 
-            padding, 
-            tableWidth, 
-            tableHeight
+            padding - tableThickness * edgeThickness + edgeThickness, 
+            padding - tableThickness * edgeThickness + edgeThickness, 
+            tableWidth + 2 * (tableThickness * edgeThickness - edgeThickness), 
+            tableHeight + 2 * (tableThickness * edgeThickness - edgeThickness)
         );
+
+        // draw holes
+        g2D.setColor(holeColor);
+        for (Vector holePos : holePositions) {
+            g2D.fillOval(
+                (int) holePos.x - holeRadius, 
+                (int) holePos.y -holeRadius, 
+                (int) 2 * holeRadius, 
+                (int) 2 * holeRadius
+            );
+        }
 
         // draw balls
         for (Ball ball : balls) {
