@@ -1,6 +1,7 @@
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.util.ArrayList;
 
   // Table contains: constants for graphics and instance variables relating to the balls. 
  // Each time the timer is triggered one frame of the simulation is performed and subsequently rendered. 
@@ -17,7 +18,7 @@ public class Petridish extends JPanel implements ActionListener {
     private final Color dishColor = Color.orange.darker();
 
     private final int patientQuota = 50;
-    private Patientball[] population = new Patientball[patientQuota];
+    private ArrayList<Ball> population = new ArrayList<Ball>();
         
     Petridish() {
         setPreferredSize(new Dimension(
@@ -35,7 +36,7 @@ public class Petridish extends JPanel implements ActionListener {
         for (int i = 0; i < patientQuota; i++) {            
             Boolean validPosition = false;
             Vector initialPosition = new Vector(0.0,0.0);
-            Patientball newPatient = new Patientball(initialPosition);
+            Patientball newPatient = new Patientball(initialPosition, i);
             
             while (!validPosition) {
                 double rad = Math.PI * Math.random();       // initial position is limited to bottom half
@@ -55,30 +56,40 @@ public class Petridish extends JPanel implements ActionListener {
                 );
 
                 validPosition = true;
-                for (int j = 0; j < i; j++) {
-                    if (newPatient.detectBallCollision(population[j])) { 
+                for (Ball patient : population) {
+                    if (newPatient.detectBallCollision(patient)) { 
                         validPosition = false; 
                         break; 
                     }
                 }
             }
-            population[i] = newPatient;
-            System.out.println("Spawning patient " + Patientball.ballCount + 
-                               " at Pos: " + newPatient.position.x + "; " + newPatient.position.y);
+
+            population.add(newPatient);
+            System.out.println("Spawning patient " + newPatient.getIndex() + " at Pos: " + newPatient.position.x + "; " + newPatient.position.y);
         }
     }
 
     public void actionPerformed(ActionEvent e) {          // Linked with Timer event
-        for (Patientball patient : population) {
-            patient.move(population);
+        for (int index = 0; index < population.size(); index++) {
+            Patientball patient = (Patientball) population.get(index);
+            if (!patient.aboveGround()) {
+                population.remove(index);
+                System.out.println("Patient " + patient.getIndex() + " was buried!");
+                index--;
+            } else {
+                if (patient.isMoving()) patient.move(population);
+            }
         }
         repaint();
 
         checkSimState();
     }
     private void checkSimState() {
-        System.out.println("Sick: " + Patientball.sickCount + ", Dead: " + Patientball.deadCount);
-        if (Patientball.sickCount == 0 || Patientball.sickCount == Patientball.ballCount) { Lab5.pause(Lab5.diseaseTimer);} 
+        if (Patientball.sickCount == 0) { 
+            Lab5.pause(Lab5.diseaseTimer);
+            System.out.println( "Healthy: " + (patientQuota - (Patientball.sickCount + Patientball.deathCount) ) + 
+                                ", Sick: " + Patientball.sickCount + ", Dead: " + Patientball.deathCount);
+        } 
     }
 
     public void paintComponent(Graphics graphics) {
@@ -110,7 +121,7 @@ public class Petridish extends JPanel implements ActionListener {
             diameter + edgeThickness
         );
         // draw patients
-        for (Patientball patient : population) {
+        for (Ball patient : population) {
             patient.paint(g2D);
         }
     }
