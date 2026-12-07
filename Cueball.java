@@ -31,13 +31,17 @@ public class Cueball extends Ball implements MouseListener, MouseMotionListener 
         }
     }
 
+    double laptopIncrease = 1.2;
     void shoot() {
         if (isAiming()) {
             Vector aimingVector = Vector.subtract(position, aimPosition);
             velocity = Vector.multiply(
-                    Math.sqrt(10.0 * aimingVector.magnitude() / Lab5.fps),
-                    aimingVector.normalize());
+                    laptopIncrease * Math.sqrt(10.0 * aimingVector.magnitude() / Lab5.fps), 
+                    aimingVector.normalize()
+                );
             aimPosition = null;
+
+            Table.gm.checkGameState();
         }
     }
 

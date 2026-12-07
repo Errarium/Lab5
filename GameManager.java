@@ -8,8 +8,11 @@ public class GameManager {
     private Player passivePlayer;
 
     private boolean setsAssigned = false;
+    
+    private boolean isObjectBall = true;
+    private boolean hasPerseverance = false;
 
-    public boolean gameInProgress = true;
+    public boolean gameOver = false;
 
     GameManager() {
         initPlayers();
@@ -39,8 +42,8 @@ public class GameManager {
         passivePlayer = (!playerOneTurn) ? p1 : p2;
     }
 
-    public void switchTurns() {
-        playerOneTurn = !playerOneTurn;
+    private void switchTurns() {
+        if (hasPerseverance == false) playerOneTurn = !playerOneTurn;
     }
 
     public boolean checkAssignedSets() {
@@ -57,22 +60,35 @@ public class GameManager {
         System.out.println(activePlayer.getName() + " plays " + (identity < 8 ? "solids" : "stripes") + ", " + passivePlayer.getName() + " plays " + (identity > 8 ? "solids" : "stripes"));
     }
 
-    public void checkGameState() {
-        currentPlayer();
-
-        // check for wins and loss
-
-        // handle turns
-    }
-
-    public void scorePlayer(int i) {
-        if (activePlayer.possess(i))
-            activePlayer.Score();
-        else if (passivePlayer.possess(i))
+    public void scorePlayer(int index) {
+        if (activePlayer.possess(index)) {
+                activePlayer.Score();
+                if(isObjectBall) hasPerseverance = true;
+            }
+        else if (passivePlayer.possess(index))
             passivePlayer.Score();
+
+        if (isObjectBall) isObjectBall = false;
+
+        System.out.println(
+            "A: " + activePlayer.getName() + " score: " + activePlayer.getScore() + 
+            ", P: " + passivePlayer.getName() + " score: " + passivePlayer.getScore());
     }
 
     public void endGame() {
-        gameInProgress = false;
+        gameOver = true;
+    }
+
+    public void checkGameState() {
+        currentPlayer();
+
+        if (gameOver){
+            Lab5.pause(Lab5.ballTimer);
+            System.out.println("" + ((activePlayer.getScore() == Table.ballQuota) ? activePlayer : passivePlayer).getName() + " wins!");
+        } else {
+            switchTurns();
+            isObjectBall = true;
+            System.out.println("" + activePlayer.getName() + "'s turn.");
+        }
     }
 }

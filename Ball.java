@@ -61,7 +61,7 @@ public class Ball {
 
     public boolean detectHole(Vector hole) {
         if (Vector.distance(this.position, hole) < Table.getHoleSize()) {
-            System.out.println("Balancing");
+            // System.out.println("Balancing");
             return true;
         }
         return false;

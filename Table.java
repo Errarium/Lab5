@@ -146,10 +146,9 @@ public class Table extends JPanel implements ActionListener {
         }
         repaint();
 
-        gm.checkGameState();
-
         if (!detectMovement()) {
             Lab5.pause(Lab5.ballTimer);
+            // gm.checkGameState();
             if (!balls.contains(cueball))
                 placeCueball();
         }
