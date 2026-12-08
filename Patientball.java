@@ -1,4 +1,5 @@
 import java.awt.*;
+import java.util.ArrayList;
 import java.util.Random;
 
 public class Patientball extends Ball {
@@ -12,13 +13,17 @@ public class Patientball extends Ball {
     public static Vector origo;
     public static Vector boundary;
 
-    private static final double initSpeed = 3.0;
-    private double storedSpeed = 0;
+    private static final double initSpeed = 1.4;
+    // private double storedSpeed = 0;
 
-    final double INIT_SICK_PROB = 0.3;  // 1 alla startar sjuka
-    final double GET_WELL_PROB = 0.1;   // 1 alltid frisk
-    final double DIE_PROB = 0.1;        // 1 alltid död
-    final double INFECT_PROB = 0.9;     // 1 smittar alltid
+    private final double INIT_SICK_PROB = 0.3;  // 1 alla startar sjuka
+    private double GET_WELL_PROB = 0.1;   // 1 alltid frisk
+    private double DIE_PROB = 0.2;        // 1 alltid död
+    private double INFECT_PROB = 0.6;     // 1 smittar alltid
+
+    private final double rimRecovery = 0.02;
+    private final double healthDecay = 0.08;
+    private final double infectionExposure = 0.015;
 
     Patientball(Vector initialPosition, int index) {
         super(initialPosition, index);
@@ -33,21 +38,37 @@ public class Patientball extends Ball {
         setColor();
     }
 
+    boolean isInfected() {
+        return isSick;
+    }
     boolean isAlive() {
         return !isDead;
     }
-    boolean aboveGround() {
-        return !isBuried;
+    boolean inCoffin() {
+        return isBuried;
+    }
+
+    private void die() {
+        if (!isSick || isDead) return;
+        isDead = true; deathCount++;
+        isSick = false; sickCount--;
+    
+        setColor();
     }
     void bury() {
-        if (isDead) {
-            this.isBuried = true;
-        }
+        if (isDead) isBuried = true;
+    }
+    private void recover() {
+        if (!isSick || isDead) return;
+        isSick = false;
+        sickCount--;
+        setColor();
     }
     void contaminate() {
         if(!isDead && !isSick) {
             isSick = (new Random().nextDouble() <= INFECT_PROB);
             if(isSick) sickCount++;
+            else INFECT_PROB += infectionExposure;
             setColor();
         }
     }
@@ -59,7 +80,7 @@ public class Patientball extends Ball {
 
     @Override 
     public boolean isMoving() {
-        return !isDead;
+        return velocity.magnitude() > 0.0;
     }
     
     @Override 
@@ -68,65 +89,77 @@ public class Patientball extends Ball {
     }
     @Override 
     void edgeCollision() {
-        // System.out.println("Edge Collision!");
+        if (isDead) return;
+        
+        // bounce on edge physics
         Vector n = Vector.subtract(position, origo).normalize();   // outward normal
         double vn = Vector.scalar(velocity, n);
         if (vn > 0) velocity.decrease(Vector.multiply(2 * vn, n));  // reflect only if moving outward
 
-        if (isDead || !isSick) {
-            return;
-        } else if (Math.random() <= DIE_PROB) {
-            isDead = true;
-            isSick = false;
-            sickCount--;
-            deathCount++;
-            // storedSpeed = velocity.magnitude();
-            // velocity = Vector.multiply(0, velocity);
-        } else if (Math.random() < GET_WELL_PROB){
-            isSick = false;
-            sickCount--;
-        }
-        setColor();
+        if (Math.random() <= DIE_PROB) die();
+        
+        else if (Math.random() <= GET_WELL_PROB) recover();
+
+        if (isSick) GET_WELL_PROB += rimRecovery; 
+ 
+        // System.out.println("Edge Collision!");
     }
     @Override
-    void ballCollision(Ball ball){
+    void ballCollision(Ball ball) {
         if (!(ball instanceof Patientball)) return;
-        Patientball pball = (Patientball) ball;
-
-        if (isDead) {
-            return;
-        } else if (Math.random() <= DIE_PROB) {
-            isDead = true;
-            isSick = false;
-            sickCount--;
-            deathCount++;
-        } else if (Math.random() < GET_WELL_PROB){
-            isSick = false;
-            sickCount--;
-        } else {
-            pball.contaminate();  
-        }
-        setColor();
+        Patientball other = (Patientball) ball;
 
         // Elastic collision, equal masses:
         // n = unit vector from this to ball (collision normal)
-        // j = relative speed along n (> 0 means approaching)
+        // j = relative speed along n ( >0 is approaching)
         // v_this -= j·n, v_ball += j·n
         Vector n = Vector.multiply(
-                1.0 / Vector.distance(pball.position, this.position),
-                Vector.subtract(pball.position, this.position));
-        double j = Vector.scalar(Vector.subtract(this.velocity, pball.velocity), n);
+                1.0 / Vector.distance(other.position, this.position),
+                Vector.subtract(other.position, this.position));
+        double j = Vector.scalar(Vector.subtract(this.velocity, other.velocity), n);
 
         if (j <= 0) return; // separating
-
         
-        if (pball.isAlive()) {
-            ball.velocity.increase(Vector.multiply(j, n));
-            this.velocity.decrease(Vector.multiply(j, n));
-        } else {
-            pball.bury();
+        if (!other.isAlive()) {
             this.velocity.decrease(Vector.multiply(2 * j, n));
+            other.bury();
+            
+        } else if (isSick && Math.random() <= DIE_PROB) {
+            other.velocity.increase(Vector.multiply(2 * j, n));
+            die();
+            bury();
+
+        } else if (other.isAlive() && !this.isDead) {
+            other.velocity.increase(Vector.multiply(j, n));
+            this.velocity.decrease(Vector.multiply(j, n));
+
+            if(other.isInfected() || this.isSick) DIE_PROB += healthDecay;
         }
+        if (!other.isAlive()) return;
+        else if (Math.random() <= GET_WELL_PROB) recover();
+        else if(isSick) other.contaminate();
+
+        // System.out.println("Ball Collision!");
+    }
+    @Override
+    void move(ArrayList<Ball> balls) {
+        if (!isMoving()) {
+            return;
+        }
+
+        if (detectEdgeCollision()) {
+            edgeCollision();
+        }
+
+        for (Ball ball : balls) {
+            if (detectBallCollision(ball)) {
+                ballCollision(ball);
+            }
+        }
+
+        if (isDead) return;
+        position.increase(velocity);
+        velocity.decrease(Vector.multiply(frictionFormula, velocity.normalize()));
     }
     @Override 
     public boolean detectHole(Vector hole) {

@@ -4,8 +4,7 @@ import java.awt.event.*;
 // Also includes various utility methods to compute with vectors.
 
 public class Vector {
-    double x, y;
-    static final Vector ZERO = new Vector(0, 0);
+    double x, y;  
 
     Vector(double xValue, double yValue) {
         x = xValue;
@@ -16,6 +15,10 @@ public class Vector {
     Vector(MouseEvent event) {
         x = event.getX();
         y = event.getY();
+    }
+
+    static final Vector ZERO() {
+        return new Vector(0.0, 0.0);
     }
     
     void increase(Vector v) {           
@@ -31,7 +34,8 @@ public class Vector {
         return Math.sqrt(x * x + y * y);
     }
     Vector normalize() {
-        return new Vector(x / magnitude(), y / magnitude());
+        double mag = magnitude();
+        return (mag == 0.0) ? new Vector(0.0, 0.0) : new Vector(x / mag, y / mag);
     }
     
     static Vector sum(Vector a, Vector b) {

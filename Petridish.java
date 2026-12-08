@@ -17,7 +17,7 @@ public class Petridish extends JPanel implements ActionListener {
     private final int edgeThickness = 2;
     private final Color dishColor = Color.orange.darker();
 
-    private final int patientQuota = 50;
+    private final int patientQuota = 67;
     private ArrayList<Ball> population = new ArrayList<Ball>();
         
     Petridish() {
@@ -30,6 +30,8 @@ public class Petridish extends JPanel implements ActionListener {
         Patientball.boundary = new Vector(radius, radius);
 
         initPatients();
+
+        System.out.println( "Healthy: " + (patientQuota - Patientball.sickCount) + ", Sick: " + Patientball.sickCount);
     }
     
     private void initPatients() {
@@ -72,12 +74,12 @@ public class Petridish extends JPanel implements ActionListener {
     public void actionPerformed(ActionEvent e) {          // Linked with Timer event
         for (int index = 0; index < population.size(); index++) {
             Patientball patient = (Patientball) population.get(index);
-            if (!patient.aboveGround()) {
+            if (patient.inCoffin()) {
                 population.remove(index);
                 System.out.println("Patient " + patient.getIndex() + " was buried!");
                 index--;
             } else {
-                if (patient.isMoving()) patient.move(population);
+                patient.move(population);
             }
         }
         repaint();
