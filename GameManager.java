@@ -3,12 +3,12 @@ import java.util.Scanner;
 public class GameManager {
     private Player p1;
     private Player p2;
-    private boolean playerOneTurn = true;
+    private boolean playerOneTurn = false; // bc players switch turns first shot
     private Player activePlayer;
     private Player passivePlayer;
 
     private boolean setsAssigned = false;
-    
+
     private boolean isObjectBall = true;
     private boolean hasPerseverance = false;
 
@@ -35,6 +35,7 @@ public class GameManager {
         currentPlayer();
 
         System.out.println(p1.getName() + ", " + p2.getName());
+        System.out.println("" + passivePlayer.getName() + "'s turn.");
     }
 
     private void currentPlayer() {
@@ -80,14 +81,17 @@ public class GameManager {
     }
 
     public void checkGameState() {
-        currentPlayer();
-
+        
         if (gameOver){
             Lab5.pause(Lab5.ballTimer);
             System.out.println("" + ((activePlayer.getScore() == Table.ballQuota) ? activePlayer : passivePlayer).getName() + " wins!");
         } else {
             switchTurns();
+
+            hasPerseverance = false;
             isObjectBall = true;
+            currentPlayer();
+            
             System.out.println("" + activePlayer.getName() + "'s turn.");
         }
     }

@@ -146,7 +146,7 @@ public class Ball {
     }
 
     void initFall(Vector hole) {
-        System.out.println("Falling!");
+        // System.out.println("Falling!");
         if (Vector.distance(this.position, hole) < (Table.getHoleSize() - this.radius)) {
             this.fallen = true;
         }

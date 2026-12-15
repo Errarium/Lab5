@@ -10,7 +10,7 @@ public class Lab5 {
     public static Timer diseaseTimer = null;
 
     public static void main(String[] args) {
-        String mode = (args.length > 0) ? args[0] : "epidemic";      // default mode
+        String mode = (args.length > 0) ? args[0] : "biljard";      // default mode
         if (mode.equals("epidemic") || mode.equals("both")) initEpidemic();
         if (mode.equals("biljard")  || mode.equals("both")) initBilijard();
     }

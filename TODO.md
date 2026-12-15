@@ -2,8 +2,4 @@
 
 - fix interactivity during simulation
 
-- fix gamemanager
-
-- place cueball
-
-- fix epi-sim
+- better aim
